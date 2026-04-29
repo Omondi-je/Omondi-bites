@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omondi Bites | A Culinary Masterpiece</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            100: '#F9F1D8',
+                            200: '#F0DEAA',
+                            300: '#E6CB7D',
+                            400: '#C9A227',
+                            500: '#B8941F',
+                            600: '#9A7A1A',
+                        },
+                        wine: {
+                            800: '#3D0F0F',
+                            900: '#2D0A0A',
+                            950: '#1F0505',
+                        },
+                        cream: {
+                            50: '#FFFBF5',
+                            100: '#F5F0E6',
+                            200: '#EBE4D8',
+                        },
+                        charcoal: {
+                            800: '#1A1A1A',
+                            900: '#0F0F0F',
+                            950: '#0A0A0A',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        serif: ['Cormorant Garamond', 'serif'],
+                        sans: ['Montserrat', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #0A0A0A;
+            color: #F5F0E6;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 10px; height: 10px;
+            background: #C9A227;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.12s ease;
+        }
+        .cursor-follower {
+            width: 36px; height: 36px;
+            border: 1px solid rgba(201, 162, 39, 0.4);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.25s ease, width 0.3s ease, height 0.3s ease;
+        }
+        .cursor.hover { transform: scale(2.5); background: transparent; border: 1px solid #C9A227; }
+        .cursor-follower.hover { width: 56px; height: 56px; border-color: rgba(201, 162, 39, 0.7); }
+
+        /* Grain */
+        .grain {
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 9990; opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        /* Loading */
+        .loading-screen {
+            position: fixed; inset: 0;
+            background: #0A0A0A; z-index: 10000;
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+        }
+        .loading-bar {
+            width: 180px; height: 1px;
+            background: rgba(201, 162, 39, 0.15);
+            margin-top: 24px; position: relative; overflow: hidden;
+        }
+        .loading-bar::after {
+            content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 0%;
+            background: #C9A227;
+            animation: loadProgress 2.2s ease-in-out forwards;
+        }
+        @keyframes loadProgress { 0% { width: 0%; } 100% { width: 100%; } }
+        .loading-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem; letter-spacing: 0.35em;
+            color: #C9A227; animation: loadPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes loadPulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        .loading-screen.hidden { opacity: 0; pointer-events: none; transition: opacity 0.8s ease; }
+
+        /* Hero */
+        .hero-section {
+            position: relative; height: 100vh; overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, #0F0F0F 0%, #1A0A0A 50%, #0A0A0A 100%);
+        }
+        .hero-bg::before {
+            content: ''; position: absolute; inset: 0;
+            background: url('https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=1920&q=80') center/cover;
+            opacity: 0.35;
+        }
+        .hero-bg::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to bottom, rgba(10,10,10,0.2) 0%, rgba(10,10,10,0.7) 60%, #0A0A0A 100%);
+        }
+
+        /* Text Reveal */
+        .reveal-text { overflow: hidden; }
+        .reveal-text span { display: inline-block; transform: translateY(110%); }
+
+        /* Gold Line */
+        .gold-line { width: 0; height: 1px; background: linear-gradient(90deg, transparent, #C9A227, transparent); }
+
+        /* Nav */
+        .nav-link { position: relative; overflow: hidden; }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 0;
+            width: 100%; height: 1px; background: #C9A227;
+            transform: translateX(-101%);
+            transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .nav-link:hover::after { transform: translateX(0); }
+
+        /* Buttons */
+        .btn-gold {
+            position: relative; overflow: hidden;
+            background: transparent; border: 1px solid #C9A227; color: #C9A227;
+            transition: all 0.4s ease;
+        }
+        .btn-gold::before {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%; background: #C9A227;
+            transition: left 0.4s cubic-bezier(0.77, 0, 0.175, 1); z-index: -1;
+        }
+        .btn-gold:hover { color: #0A0A0A; }
+        .btn-gold:hover::before { left: 0; }
+        .btn-gold-solid {
+            background: #C9A227; color: #0A0A0A;
+            transition: all 0.4s ease;
+        }
+        .btn-gold-solid:hover {
+            background: #B8941F; transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(201, 162, 39, 0.25);
+        }
+
+        /* Scroll */
+        .scroll-line {
+            width: 1px; height: 50px;
+            background: linear-gradient(to bottom, #C9A227, transparent);
+            animation: scrollPulse 2s ease-in-out infinite;
+        }
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 0.3; transform: scaleY(0.5); }
+            50% { opacity: 1; transform: scaleY(1); }
+        }
+
+        /* Particles */
+        .particle {
+            position: absolute; width: 3px; height: 3px;
+            background: rgba(201, 162, 39, 0.35); border-radius: 50%;
+            animation: float 18s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 1; } 90% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(40px); opacity: 0; }
+        }
+
+        /* Section divider */
+        .section-divider { width: 50px; height: 1px; background: #C9A227; margin: 0 auto; }
+
+        /* Menu Cards */
+        .menu-card {
+            position: relative; overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            border: 1px solid rgba(201, 162, 39, 0.08);
+        }
+        .menu-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(201, 162, 39, 0.2);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .menu-card img {
+            transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .menu-card:hover img { transform: scale(1.08); }
+        .menu-card .dish-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.4) 50%, transparent 100%);
+        }
+        .menu-card .dish-price {
+            font-family: 'Playfair Display', serif;
+            color: #C9A227;
+        }
+
+        /* Category Tabs */
+        .cat-tab {
+            position: relative; cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .cat-tab::after {
+            content: ''; position: absolute; bottom: -4px; left: 50%;
+            width: 0; height: 1px; background: #C9A227;
+            transition: all 0.3s ease; transform: translateX(-50%);
+        }
+        .cat-tab.active::after, .cat-tab:hover::after { width: 100%; }
+        .cat-tab.active { color: #C9A227; }
+
+        /* Wine Cards */
+        .wine-card {
+            backdrop-filter: blur(8px);
+            background: rgba(26, 26, 26, 0.6);
+            border: 1px solid rgba(201, 162, 39, 0.08);
+            transition: all 0.4s ease;
+        }
+        .wine-card:hover {
+            border-color: rgba(201, 162, 39, 0.25);
+            transform: translateY(-4px);
+        }
+
+        /* Gallery */
+        .gallery-item {
+            position: relative; overflow: hidden; cursor: pointer;
+        }
+        .gallery-item img { transition: transform 0.8s ease; }
+        .gallery-item:hover img { transform: scale(1.12); }
+        .gallery-item::after {
+            content: ''; position: absolute; inset: 0;
+            background: rgba(201, 162, 39, 0);
+            transition: background 0.4s ease;
+        }
+        .gallery-item:hover::after { background: rgba(201, 162, 39, 0.08); }
+
+        /* Testimonial */
+        .testimonial-card {
+            backdrop-filter: blur(10px);
+            background: rgba(20, 20, 20, 0.7);
+            border: 1px solid rgba(201, 162, 39, 0.08);
+            transition: all 0.4s ease;
+        }
+        .testimonial-card:hover {
+            border-color: rgba(201, 162, 39, 0.2);
+            transform: translateY(-4px);
+        }
+
+        /* Chef Section */
+        .chef-img {
+            position: relative;
+        }
+        .chef-img::before {
+            content: ''; position: absolute; inset: -12px;
+            border: 1px solid rgba(201, 162, 39, 0.15); z-index: -1;
+        }
+
+        /* Form */
+        .form-input {
+            background: transparent; border: none;
+            border-bottom: 1px solid rgba(245, 240, 230, 0.15);
+            color: #F5F0E6; padding: 14px 0; width: 100%;
+            outline: none; transition: border-color 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .form-input:focus { border-bottom-color: #C9A227; }
+        .form-input::placeholder { color: rgba(245, 240, 230, 0.35); }
+        input[type="date"], input[type="time"] { color-scheme: dark; }
+        select.form-input { cursor: pointer; appearance: none; }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .mobile-menu.active { transform: translateX(0); }
+
+        /* Parallax */
+        .parallax-img { will-change: transform; }
+
+        /* Counter */
+        .counter-number { font-variant-numeric: tabular-nums; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #0A0A0A; }
+        ::-webkit-scrollbar-thumb { background: #C9A227; border-radius: 3px; }
+
+        ::selection { background: rgba(201, 162, 39, 0.25); color: #F5F0E6; }
+
+        /* Star rating */
+        .star-gold { color: #C9A227; }
+
+        /* Quote mark */
+        .quote-mark {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem; line-height: 1;
+            color: rgba(201, 162, 39, 0.15);
+        }
+
+        @media (max-width: 768px) {
+            body { cursor: auto; }
+            .cursor, .cursor-follower { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-text">OMONDI BITES</div>
+        <div class="loading-bar"></div>
+    </div>
+
+    <!-- Cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-follower" id="cursorFollower"></div>
+    <div class="grain"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-500">
+        <div class="w-full px-6 lg:px-16 py-5 flex items-center justify-between">
+            <a href="#hero" class="text-xl lg:text-2xl font-display font-medium tracking-widest text-gold-400 hover-trigger">
+                OMONDI <span class="font-light text-cream-100">BITES</span>
+            </a>
+
+            <div class="hidden lg:flex items-center gap-10">
+                <a href="#about" class="nav-link text-[11px] tracking-[0.2em] uppercase text-cream-100 hover:text-gold-400 transition-colors hover-trigger">Our Story</a>
+                <a href="#menu" class="nav-link text-[11px] tracking-[0.2em] uppercase text-cream-100 hover:text-gold-400 transition-colors hover-trigger">Menu</a>
+                <a href="#chef" class="nav-link text-[11px] tracking-[0.2em] uppercase text-cream-100 hover:text-gold-400 transition-colors hover-trigger">Chef</a>
+                <a href="#wine" class="nav-link text-[11px] tracking-[0.2em] uppercase text-cream-100 hover:text-gold-400 transition-colors hover-trigger">Wine</a>
+                <a href="#gallery" class="nav-link text-[11px] tracking-[0.2em] uppercase text-cream-100 hover:text-gold-400 transition-colors hover-trigger">Gallery</a>
+                <a href="#reservations" class="nav-link text-[11px] tracking-[0.2em] uppercase text-cream-100 hover:text-gold-400 transition-colors hover-trigger">Reserve</a>
+            </div>
+
+            <a href="#reservations" class="hidden lg:block btn-gold px-7 py-2.5 text-[10px] tracking-[0.2em] uppercase hover-trigger">
+                Book a Table
+            </a>
+
+            <button id="menuBtn" class="lg:hidden text-gold-400 text-2xl hover-trigger">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu fixed inset-0 bg-charcoal-950 z-40 flex flex-col items-center justify-center gap-8">
+        <button id="closeMenu" class="absolute top-6 right-6 text-gold-400 text-3xl hover-trigger">
+            <i class="fas fa-times"></i>
+        </button>
+        <a href="#about" class="mobile-link text-3xl font-display text-cream-100 hover:text-gold-400 transition-colors">Our Story</a>
+        <a href="#menu" class="mobile-link text-3xl font-display text-cream-100 hover:text-gold-400 transition-colors">Menu</a>
+        <a href="#chef" class="mobile-link text-3xl font-display text-cream-100 hover:text-gold-400 transition-colors">Chef</a>
+        <a href="#wine" class="mobile-link text-3xl font-display text-cream-100 hover:text-gold-400 transition-colors">Wine</a>
+        <a href="#gallery" class="mobile-link text-3xl font-display text-cream-100 hover:text-gold-400 transition-colors">Gallery</a>
+        <a href="#reservations" class="mobile-link btn-gold-solid px-10 py-4 text-sm tracking-[0.2em] uppercase mt-4">Reserve Now</a>
+    </div>
+
+    <!-- Hero -->
+    <section id="hero" class="hero-section flex items-center justify-center">
+        <div class="hero-bg"></div>
+
+        <div class="particle" style="left: 8%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 18%; animation-delay: 2.5s;"></div>
+        <div class="particle" style="left: 32%; animation-delay: 1s;"></div>
+        <div class="particle" style="left: 48%; animation-delay: 4s;"></div>
+        <div class="particle" style="left: 62%; animation-delay: 3s;"></div>
+        <div class="particle" style="left: 78%; animation-delay: 5s;"></div>
+        <div class="particle" style="left: 92%; animation-delay: 1.5s;"></div>
+
+        <div class="relative z-10 text-center px-6 max-w-5xl mx-auto">
+            <div class="reveal-text mb-5">
+                <span class="text-[10px] tracking-[0.5em] uppercase text-gold-400 font-light">Fine Dining Experience</span>
+            </div>
+
+            <h1 class="font-display text-5xl md:text-7xl lg:text-8xl xl:text-9xl font-medium text-cream-50 mb-3 leading-[0.95]">
+                <div class="reveal-text"><span>OMONDI</span></div>
+            </h1>
+
+            <div class="reveal-text mb-6">
+                <span class="font-serif text-2xl md:text-3xl lg:text-4xl text-gold-400 font-light italic tracking-wide">Bites</span>
+            </div>
+
+            <div class="gold-line mx-auto mb-8" id="heroLine"></div>
+
+            <div class="reveal-text mb-10">
+                <span class="text-sm md:text-base text-cream-100/60 max-w-lg mx-auto block leading-relaxed font-light">
+                    Where culinary artistry meets timeless elegance. An unforgettable journey through flavors, textures, and stories.
+                </span>
+            </div>
+
+            <div class="reveal-text flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="#reservations" class="btn-gold-solid px-10 py-3.5 text-[11px] tracking-[0.25em] uppercase hover-trigger">
+                    Reserve Your Table
+                </a>
+                <a href="#menu" class="btn-gold px-10 py-3.5 text-[11px] tracking-[0.25em] uppercase hover-trigger">
+                    Explore Menu
+                </a>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3">
+            <span class="text-[9px] tracking-[0.35em] uppercase text-cream-100/30">Discover</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="relative py-28 lg:py-40 overflow-hidden">
+        <div class="w-full px-6 lg:px-16">
+            <div class="grid lg:grid-cols-2 gap-16 lg:gap-20 items-center max-w-7xl mx-auto">
+                <div class="order-2 lg:order-1">
+                    <div class="section-divider mb-8" id="aboutLine"></div>
+                    <p class="text-[10px] tracking-[0.35em] uppercase text-gold-400 mb-5">Our Story</p>
+                    <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-medium text-cream-50 mb-6 leading-tight">
+                        A Symphony of<br><span class="italic text-gold-400 font-light">Flavor</span> & Elegance
+                    </h2>
+                    <p class="text-cream-100/60 leading-relaxed mb-5 text-sm md:text-[15px]">
+                        Founded in 2009 by Chef Emmanuel Omondi, our restaurant was born from a singular vision: to create a dining experience that transcends the ordinary. Nestled in the heart of the city's most vibrant district, Omondi Bites has become a sanctuary for those who seek the extraordinary.
+                    </p>
+                    <p class="text-cream-100/60 leading-relaxed mb-10 text-sm md:text-[15px]">
+                        Every dish tells a story — of heritage ingredients sourced from artisan farmers, of techniques perfected over decades, and of a relentless pursuit of perfection. We believe that dining is not merely sustenance, but a form of art that engages all five senses.
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-6">
+                        <div class="text-center">
+                            <div class="counter-number font-display text-3xl md:text-4xl text-gold-400 mb-1" data-target="15">0</div>
+                            <p class="text-[9px] tracking-[0.2em] uppercase text-cream-100/40">Years of Craft</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="counter-number font-display text-3xl md:text-4xl text-gold-400 mb-1" data-target="2">0</div>
+                            <p class="text-[9px] tracking-[0.2em] uppercase text-cream-100/40">Michelin Stars</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="counter-number font-display text-3xl md:text-4xl text-gold-400 mb-1" data-target="48">0</div>
+                            <p class="text-[9px] tracking-[0.2em] uppercase text-cream-100/40">Signature Dishes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="order-1 lg:order-2 relative">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80" 
+                             alt="Omondi Bites Interior" 
+                             class="w-full h-[480px] lg:h-[650px] object-cover parallax-img hover-trigger">
+                        <div class="absolute inset-0 bg-gradient-to-t from-charcoal-950/60 to-transparent"></div>
+                    </div>
+                    <div class="absolute -bottom-6 -left-6 w-40 h-40 border border-gold-400/20 hidden lg:block"></div>
+                    <div class="absolute -top-6 -right-6 w-28 h-28 bg-gold-400/8 hidden lg:block"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="relative py-28 lg:py-40">
+        <div class="w-full px-6 lg:px-16">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <div class="section-divider mb-8" id="menuLine"></div>
+                <p class="text-[10px] tracking-[0.35em] uppercase text-gold-400 mb-5">Culinary Offerings</p>
+                <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-medium text-cream-50 mb-5">
+                    The <span class="italic text-gold-400 font-light">Menu</span>
+                </h2>
+                <p class="text-cream-100/60 text-sm md:text-[15px] leading-relaxed">
+                    Each creation is a masterpiece, crafted with the finest seasonal ingredients and presented with artistic precision.
+                </p>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="flex justify-center gap-8 lg:gap-12 mb-14 flex-wrap">
+                <button class="cat-tab active text-[11px] tracking-[0.25em] uppercase text-cream-100/70 hover:text-gold-400 transition-colors pb-1" data-cat="starters">Starters</button>
+                <button class="cat-tab text-[11px] tracking-[0.25em] uppercase text-cream-100/70 hover:text-gold-400 transition-colors pb-1" data-cat="mains">Mains</button>
+                <button class="cat-tab text-[11px] tracking-[0.25em] uppercase text-cream-100/70 hover:text-gold-400 transition-colors pb-1" data-cat="desserts">Desserts</button>
+                <button class="cat-tab text-[11px] tracking-[0.25em] uppercase text-cream-100/70 hover:text-gold-400 transition-colors pb-1" data-cat="tasting">Tasting Menu</button>
+            </div>
+
+            <!-- Starters -->
+            <div class="menu-category active" id="cat-starters">
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 max-w-7xl mx-auto">
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1541014741259-de529411b96a?w=600&q=80" alt="Tuna Tartare" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Tuna Tartare</h3>
+                                    <span class="dish-price text-lg">$32</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Yellowfin tuna, avocado mousse, yuzu pearls, sesame tuile</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">GF</span>
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">Chef's Pick</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1608897013039-887f21d8c804?w=600&q=80" alt="Foie Gras" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Seared Foie Gras</h3>
+                                    <span class="dish-price text-lg">$38</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Brioche crumble, fig compote, aged balsamic, micro herbs</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">Signature</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=600&q=80" alt="Oysters" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Oysters Rockefeller</h3>
+                                    <span class="dish-price text-lg">$28</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Half dozen, spinach cream, pernod, parmesan crust</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">GF</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1626200419199-391ae4be7a41?w=600&q=80" alt="Wagyu Carpaccio" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Wagyu Carpaccio</h3>
+                                    <span class="dish-price text-lg">$45</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">A5 Miyazaki, truffle aioli, caper berries, shaved parmesan</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">Premium</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=600&q=80" alt="Lobster Bisque" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Lobster Bisque</h3>
+                                    <span class="dish-price text-lg">$26</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Maine lobster, cognac cream, chive oil, brioche croutons</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">Classic</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&q=80" alt="Truffle Arancini" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Truffle Arancini</h3>
+                                    <span class="dish-price text-lg">$22</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Black truffle risotto, mozzarella core, saffron aioli</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">V</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mains -->
+            <div class="menu-category hidden" id="cat-mains">
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 max-w-7xl mx-auto">
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=600&q=80" alt="Wagyu Ribeye" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Wagyu Ribeye A5</h3>
+                                    <span class="dish-price text-lg">$145</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">8oz Japanese wagyu, bone marrow butter, roasted garlic, fingerling potatoes</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">Premium</span>
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">Signature</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=600&q=80" alt="Pan-Seared Salmon" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Pan-Seared Salmon</h3>
+                                    <span class="dish-price text-lg">$58</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Scottish salmon, champagne beurre blanc, caviar, asparagus</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">GF</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1600891964092-4316c288032e?w=600&q=80" alt="Duck Confit" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Duck Confit</h3>
+                                    <span class="dish-price text-lg">$52</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Confit duck leg, cherry reduction, parsnip purée, crispy sage</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">GF</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&q=80" alt="Lamb Rack" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Herb-Crusted Lamb</h3>
+                                    <span class="dish-price text-lg">$68</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">New Zealand rack, mint jus, ratatouille, fondant potato</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">Chef's Pick</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1551248429-40975aa4de74?w=600&q=80" alt="Lobster Thermidor" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Lobster Thermidor</h3>
+                                    <span class="dish-price text-lg">$95</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Whole Maine lobster, gruyère mornay, truffle, herb crust</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">Premium</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=600&q=80" alt="Truffle Pasta" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Truffle Tagliolini</h3>
+                                    <span class="dish-price text-lg">$55</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Hand-rolled pasta, black truffle, brown butter, aged pecorino</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">V</span>
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">Signature</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desserts -->
+            <div class="menu-category hidden" id="cat-desserts">
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 max-w-7xl mx-auto">
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=600&q=80" alt="Chocolate Fondant" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Valrhona Fondant</h3>
+                                    <span class="dish-price text-lg">$22</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">70% dark chocolate, salted caramel core, vanilla bean ice cream</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">V</span>
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">Signature</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600&q=80" alt="Crème Brûlée" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Crème Brûlée</h3>
+                                    <span class="dish-price text-lg">$18</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Madagascar vanilla, caramelized sugar, fresh berries</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">GF</span>
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">V</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=600&q=80" alt="Tiramisu" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Deconstructed Tiramisu</h3>
+                                    <span class="dish-price text-lg">$20</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Mascarpone espuma, espresso gel, cocoa soil, ladyfinger crisp</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">V</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=600&q=80" alt="Cheese Board" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Artisan Cheese Board</h3>
+                                    <span class="dish-price text-lg">$35</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Selection of five aged cheeses, honeycomb, fig jam, walnut bread</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">V</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=600&q=80" alt="Panna Cotta" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Yuzu Panna Cotta</h3>
+                                    <span class="dish-price text-lg">$19</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Coconut panna cotta, yuzu curd, passion fruit, edible flowers</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">GF</span>
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">V</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-card group hover-trigger">
+                        <div class="relative h-[380px] overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=600&q=80" alt="Soufflé" class="w-full h-full object-cover">
+                            <div class="dish-overlay"></div>
+                            <div class="absolute bottom-0 left-0 right-0 p-7">
+                                <div class="flex justify-between items-end mb-2">
+                                    <h3 class="font-display text-xl text-cream-50">Grand Marnier Soufflé</h3>
+                                    <span class="dish-price text-lg">$24</span>
+                                </div>
+                                <p class="text-cream-100/50 text-xs leading-relaxed mb-3">Orange liqueur, dark chocolate sauce, candied orange</p>
+                                <div class="flex gap-2">
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">V</span>
+                                    <span class="text-[9px] tracking-wider uppercase text-gold-400/70 border border-gold-400/20 px-2 py-0.5">Chef's Pick</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasting Menu -->
+            <div class="menu-category hidden" id="cat-tasting">
+                <div class="max-w-4xl mx-auto">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="border border-gold-400/10 p-8 lg:p-10 hover-trigger">
+                            <p class="text-[10px] tracking-[0.3em] uppercase text-gold-400 mb-3">5 Courses</p>
+                            <h3 class="font-display text-2xl text-cream-50 mb-4">The Omondi Experience</h3>
+                            <p class="text-cream-100/50 text-sm leading-relaxed mb-6">A curated journey through our most celebrated creations, featuring seasonal ingredients and Chef Omondi's signature techniques.</p>
+                            <ul class="space-y-2 mb-8">
+                                <li class="text-cream-100/60 text-xs flex items-center gap-2"><span class="w-1 h-1 bg-gold-400 rounded-full"></span>Amuse-Bouche</li>
+                                <li class="text-cream-100/60 text-xs flex items-center gap-2"><span class="w-1 h-1 bg-gold-400 rounded-full"></span>Starter of the Day</li>
+                                <li class="text-cream-100/60 text-xs flex items-center gap-2"><span class="w-1 h-1 bg-gold-400 rounded-full"></span>Fish Course</li>
+                                <li class="text-cream-100/60 text-xs flex items-center gap-2"><span class="w-1 h-1 bg-gold-400 rounded-full"></span>Main Course</li>
+                                <li class="text-cream-100/60 text-xs flex items-center gap-2"><span class="w-1 h-1 bg-gold-400 rounded-full"></span>Dessert</li>
+                            </ul>
+                            <div class="flex justify-between items-center">
+                                <span class="font-display text-2xl text-gold-400">$145</span>
+                                <span class="text-[10px] tracking-wider uppercase text-cream-100/40">Per Person</span>
+                            </div>
+                        </div>
+
+                        <div class="border border-gold-400/10 p-8 lg:p-10 hover-trigger">
+                            <p class="text-[10px] tracking-[0.3em] uppercase text-gold-400 mb-3">7 Courses</p>
+                            <h3 class="font-display text-2xl text-cream-50 mb-4">The Grand Tasting</h3>
+                            <p class="text-cream-100/50 text-sm leading-relaxed mb-6">Our most elaborate offering — an immersive culinary narrative with wine pairings selected by our sommelier.</p>
+                            <ul class="space-y-2 mb-8">
+                                <li class="text-cream-100/60 text-xs flex items-center gap-2"><span class="w-1 h-1 bg-gold-400 rounded-full"></span>Amuse-Bouche Trio</li>
+                                <li class="text-cream-100/60 text-xs flex items-center gap-2"><span class="w-1 h-1 bg-gold-400 rounded-full"></span>Raw Preparation</li>
+                                <li class="text-cream-100/60 text-xs flex items-center gap-2"><span class="w-1 h-1 bg-gold-400 rounded-full"></span>Soup Course</li>
+                                <li class="text-cream-100/60 text-xs flex items-center gap-2"><span class="w-1 h-1 bg-gold-400 rounded-full"></span>Fish Course</li>
+                                <li class="text-cream-100/60 text-xs flex items-center gap-2"><span class="w-1 h-1 bg-gold-400 rounded-full"></span>Palate Cleanser</li>
+                                <li class="text-cream-100/60 text-xs flex items-center gap-2"><span class="w-1 h-1 bg-gold-400 rounded-full"></span>Main Course</li>
+                                <li class="text-cream-100/60 text-xs flex items-center gap-2"><span class="w-1 h-1 bg-gold-400 rounded-full"></span>Dessert & Petit Fours</li>
+                            </ul>
+                            <div class="flex justify-between items-center">
+                                <span class="font-display text-2xl text-gold-400">$245</span>
+                                <span class="text-[10px] tracking-wider uppercase text-cream-100/40">Per Person</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center mt-10">
+                        <p class="text-cream-100/40 text-xs">Wine pairing available for an additional $85 per person</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chef Section -->
+    <section id="chef" class="relative py-28 lg:py-40 bg-charcoal-800/30">
+        <div class="w-full px-6 lg:px-16">
+            <div class="max-w-6xl mx-auto">
+                <div class="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+                    <div class="relative order-2 lg:order-1">
+                        <div class="chef-img">
+                            <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=700&q=80" 
+                                 alt="Chef Emmanuel Omondi" 
+                                 class="w-full h-[500px] lg:h-[650px] object-cover parallax-img hover-trigger">
+                        </div>
+                        <div class="absolute -bottom-4 -right-4 lg:-right-8 bg-gold-400/10 backdrop-blur-sm border border-gold-400/20 p-6 lg:p-8">
+                            <p class="font-display text-3xl lg:text-4xl text-gold-400">15+</p>
+                            <p class="text-[10px] tracking-[0.2em] uppercase text-cream-100/50 mt-1">Years Experience</p>
+                        </div>
+                    </div>
+
+                    <div class="order-1 lg:order-2">
+                        <div class="section-divider mb-8 ml-0" id="chefLine"></div>
+                        <p class="text-[10px] tracking-[0.35em] uppercase text-gold-400 mb-5">Executive Chef</p>
+                        <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-medium text-cream-50 mb-6 leading-tight">
+                            Chef <span class="italic text-gold-400 font-light">Emmanuel</span><br>Omondi
+                        </h2>
+                        <p class="text-cream-100/60 leading-relaxed mb-5 text-sm md:text-[15px]">
+                            Born in Nairobi and trained in the kitchens of Paris, Lyon, and Tokyo, Chef Omondi brings a truly global perspective to the plate. His culinary philosophy is rooted in respect — for ingredients, for tradition, and for the guest seated before each creation.
+                        </p>
+                        <p class="text-cream-100/60 leading-relaxed mb-8 text-sm md:text-[15px]">
+                            "Cooking is not about following recipes. It is about understanding the soul of an ingredient and giving it a voice. Every plate we send out is a conversation between the earth and the diner."
+                        </p>
+
+                        <div class="flex flex-wrap gap-3 mb-10">
+                            <span class="text-[10px] tracking-wider uppercase text-gold-400 border border-gold-400/20 px-3 py-1.5">Le Cordon Bleu Paris</span>
+                            <span class="text-[10px] tracking-wider uppercase text-gold-400 border border-gold-400/20 px-3 py-1.5">2 Michelin Stars</span>
+                            <span class="text-[10px] tracking-wider uppercase text-gold-400 border border-gold-400/20 px-3 py-1.5">James Beard Nominee</span>
+                        </div>
+
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Signature_sample.svg/1200px-Signature_sample.svg.png" 
+                             alt="Chef Signature" 
+                             class="h-12 opacity-40 invert" style="filter: invert(1) brightness(0.8);">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Wine Section -->
+    <section id="wine" class="relative py-28 lg:py-40">
+        <div class="w-full px-6 lg:px-16">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <div class="section-divider mb-8" id="wineLine"></div>
+                <p class="text-[10px] tracking-[0.35em] uppercase text-gold-400 mb-5">The Cellar</p>
+                <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-medium text-cream-50 mb-5">
+                    Curated <span class="italic text-gold-400 font-light">Wines</span>
+                </h2>
+                <p class="text-cream-100/60 text-sm md:text-[15px] leading-relaxed">
+                    Our sommelier has assembled a collection of over 800 labels from the world's most prestigious vineyards.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
+                <div class="wine-card p-6 hover-trigger">
+                    <div class="w-12 h-12 flex items-center justify-center border border-gold-400/15 text-gold-400/60 mb-5 text-lg">
+                        <i class="fas fa-wine-glass-alt"></i>
+                    </div>
+                    <h4 class="font-display text-lg text-cream-50 mb-2">Bordeaux Selection</h4>
+                    <p class="text-cream-100/40 text-xs leading-relaxed mb-4">First Growths and Super Seconds from Château Margaux, Lafite, and Latour.</p>
+                    <p class="text-gold-400 text-xs">From $180 / bottle</p>
+                </div>
+
+                <div class="wine-card p-6 hover-trigger">
+                    <div class="w-12 h-12 flex items-center justify-center border border-gold-400/15 text-gold-400/60 mb-5 text-lg">
+                        <i class="fas fa-wine-bottle"></i>
+                    </div>
+                    <h4 class="font-display text-lg text-cream-50 mb-2">Burgundy Gems</h4>
+                    <p class="text-cream-100/40 text-xs leading-relaxed mb-4">Grand Cru Pinot Noir and Chardonnay from Domaine de la Romanée-Conti.</p>
+                    <p class="text-gold-400 text-xs">From $220 / bottle</p>
+                </div>
+
+                <div class="wine-card p-6 hover-trigger">
+                    <div class="w-12 h-12 flex items-center justify-center border border-gold-400/15 text-gold-400/60 mb-5 text-lg">
+                        <i class="fas fa-glass-cheers"></i>
+                    </div>
+                    <h4 class="font-display text-lg text-cream-50 mb-2">Champagne</h4>
+                    <p class="text-cream-100/40 text-xs leading-relaxed mb-4">Dom Pérignon, Krug, and Salon. Vintage and prestige cuvées available.</p>
+                    <p class="text-gold-400 text-xs">From $350 / bottle</p>
+                </div>
+
+                <div class="wine-card p-6 hover-trigger">
+                    <div class="w-12 h-12 flex items-center justify-center border border-gold-400/15 text-gold-400/60 mb-5 text-lg">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h4 class="font-display text-lg text-cream-50 mb-2">New World</h4>
+                    <p class="text-cream-100/40 text-xs leading-relaxed mb-4">Exceptional selections from Napa Valley, Barossa, and Mendoza.</p>
+                    <p class="text-gold-400 text-xs">From $95 / bottle</p>
+                </div>
+            </div>
+
+            <div class="text-center mt-12">
+                <p class="text-cream-100/30 text-xs mb-6">Our full wine list is available upon request</p>
+                <a href="#reservations" class="btn-gold px-8 py-3 text-[10px] tracking-[0.25em] uppercase hover-trigger">
+                    Request Wine List
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery" class="relative py-28 lg:py-40 bg-charcoal-800/30">
+        <div class="w-full px-6 lg:px-16">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <div class="section-divider mb-8" id="galleryLine"></div>
+                <p class="text-[10px] tracking-[0.35em] uppercase text-gold-400 mb-5">Visual Journey</p>
+                <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-medium text-cream-50 mb-5">
+                    The <span class="italic text-gold-400 font-light">Gallery</span>
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 lg:gap-3 max-w-7xl mx-auto">
+                <div class="gallery-item aspect-[3/4] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=600&q=80" alt="Fine Dining" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-[3/4] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?w=600&q=80" alt="Plating" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-[3/4] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&q=80" alt="Restaurant Interior" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-[3/4] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1551218808-94e220e084d2?w=600&q=80" alt="Kitchen" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-[3/4] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=600&q=80" alt="Steak" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-[3/4] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=600&q=80" alt="Cocktails" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-[3/4] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=600&q=80" alt="Dessert Plating" class="w-full h-full object-cover">
+                </div>
+                <div class="gallery-item aspect-[3/4] hover-trigger">
+                    <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80" alt="Dining Room" class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="relative py-28 lg:py-40">
+        <div class="w-full px-6 lg:px-16">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <div class="section-divider mb-8" id="testimonialsLine"></div>
+                <p class="text-[10px] tracking-[0.35em] uppercase text-gold-400 mb-5">Guest Experiences</p>
+                <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-medium text-cream-50 mb-5">
+                    What They <span class="italic text-gold-400 font-light">Say</span>
+                </h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <div class="testimonial-card p-8 lg:p-10 hover-trigger">
+                    <div class="quote-mark mb-2">"</div>
+                    <p class="text-cream-100/70 text-sm leading-relaxed mb-6 italic">
+                        An absolutely transcendent dining experience. The Wagyu was cooked to perfection, and the sommelier's pairing elevated every course. This is what fine dining should be.
+                    </p>
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="flex gap-0.5 text-gold-400 text-xs">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gold-400/15 flex items-center justify-center text-gold-400 font-display text-sm">J</div>
+                        <div>
+                            <p class="text-cream-50 text-sm font-medium">James Whitfield</p>
+                            <p class="text-cream-100/30 text-[10px]">Food Critic, The Guardian</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card p-8 lg:p-10 hover-trigger">
+                    <div class="quote-mark mb-2">"</div>
+                    <p class="text-cream-100/70 text-sm leading-relaxed mb-6 italic">
+                        We celebrated our anniversary here and it was magical. The tasting menu was a journey of flavors I have never experienced before. The chocolate fondant alone is worth the visit.
+                    </p>
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="flex gap-0.5 text-gold-400 text-xs">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gold-400/15 flex items-center justify-center text-gold-400 font-display text-sm">A</div>
+                        <div>
+                            <p class="text-cream-50 text-sm font-medium">Amara Okafor</p>
+                            <p class="text-cream-100/30 text-[10px]">Lagos, Nigeria</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card p-8 lg:p-10 hover-trigger">
+                    <div class="quote-mark mb-2">"</div>
+                    <p class="text-cream-100/70 text-sm leading-relaxed mb-6 italic">
+                        As a chef myself, I am notoriously difficult to impress. Omondi Bites did not just impress me — it humbled me. The precision, the creativity, the respect for ingredients. Extraordinary.
+                    </p>
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="flex gap-0.5 text-gold-400 text-xs">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gold-400/15 flex items-center justify-center text-gold-400 font-display text-sm">P</div>
+                        <div>
+                            <p class="text-cream-50 text-sm font-medium">Pierre Dubois</p>
+                            <p class="text-cream-100/30 text-[10px]">Executive Chef, Paris</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservations -->
+    <section id="reservations" class="relative py-28 lg:py-40 bg-charcoal-800/30">
+        <div class="w-full px-6 lg:px-16">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-14">
+                    <div class="section-divider mb-8" id="reservationsLine"></div>
+                    <p class="text-[10px] tracking-[0.35em] uppercase text-gold-400 mb-5">Reservations</p>
+                    <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-medium text-cream-50 mb-5">
+                        Reserve Your <span class="italic text-gold-400 font-light">Table</span>
+                    </h2>
+                    <p class="text-cream-100/60 text-sm md:text-[15px] max-w-lg mx-auto">
+                        We recommend booking at least two weeks in advance. For parties of 8 or more, please contact us directly.
+                    </p>
+                </div>
+
+                <form id="reservationForm" class="border border-gold-400/8 p-8 lg:p-12 bg-charcoal-900/40">
+                    <div class="grid md:grid-cols-2 gap-8 mb-8">
+                        <div>
+                            <label class="text-[9px] tracking-[0.2em] uppercase text-gold-400 mb-2 block">Date</label>
+                            <input type="date" class="form-input hover-trigger" required>
+                        </div>
+                        <div>
+                            <label class="text-[9px] tracking-[0.2em] uppercase text-gold-400 mb-2 block">Time</label>
+                            <select class="form-input hover-trigger bg-transparent cursor-pointer">
+                                <option value="" class="bg-charcoal-900">Select Time</option>
+                                <option value="18:00" class="bg-charcoal-900">6:00 PM</option>
+                                <option value="18:30" class="bg-charcoal-900">6:30 PM</option>
+                                <option value="19:00" class="bg-charcoal-900">7:00 PM</option>
+                                <option value="19:30" class="bg-charcoal-900">7:30 PM</option>
+                                <option value="20:00" class="bg-charcoal-900">8:00 PM</option>
+                                <option value="20:30" class="bg-charcoal-900">8:30 PM</option>
+                                <option value="21:00" class="bg-charcoal-900">9:00 PM</option>
+                                <option value="21:30" class="bg-charcoal-900">9:30 PM</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8 mb-8">
+                        <div>
+                            <label class="text-[9px] tracking-[0.2em] uppercase text-gold-400 mb-2 block">Guests</label>
+                            <select class="form-input hover-trigger bg-transparent cursor-pointer">
+                                <option value="1" class="bg-charcoal-900">1 Guest</option>
+                                <option value="2" class="bg-charcoal-900">2 Guests</option>
+                                <option value="3" class="bg-charcoal-900">3 Guests</option>
+                                <option value="4" class="bg-charcoal-900">4 Guests</option>
+                                <option value="5" class="bg-charcoal-900">5 Guests</option>
+                                <option value="6" class="bg-charcoal-900">6 Guests</option>
+                                <option value="7+" class="bg-charcoal-900">7+ Guests</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[9px] tracking-[0.2em] uppercase text-gold-400 mb-2 block">Occasion</label>
+                            <select class="form-input hover-trigger bg-transparent cursor-pointer">
+                                <option value="" class="bg-charcoal-900">Select Occasion</option>
+                                <option value="dinner" class="bg-charcoal-900">Casual Dinner</option>
+                                <option value="anniversary" class="bg-charcoal-900">Anniversary</option>
+                                <option value="birthday" class="bg-charcoal-900">Birthday</option>
+                                <option value="business" class="bg-charcoal-900">Business</option>
+                                <option value="proposal" class="bg-charcoal-900">Proposal</option>
+                                <option value="other" class="bg-charcoal-900">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8 mb-8">
+                        <div>
+                            <label class="text-[9px] tracking-[0.2em] uppercase text-gold-400 mb-2 block">Full Name</label>
+                            <input type="text" placeholder="Your name" class="form-input hover-trigger" required>
+                        </div>
+                        <div>
+                            <label class="text-[9px] tracking-[0.2em] uppercase text-gold-400 mb-2 block">Email</label>
+                            <input type="email" placeholder="your@email.com" class="form-input hover-trigger" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <label class="text-[9px] tracking-[0.2em] uppercase text-gold-400 mb-2 block">Phone</label>
+                        <input type="tel" placeholder="+1 (555) 000-0000" class="form-input hover-trigger" required>
+                    </div>
+
+                    <div class="mb-10">
+                        <label class="text-[9px] tracking-[0.2em] uppercase text-gold-400 mb-2 block">Special Requests</label>
+                        <textarea rows="3" placeholder="Dietary restrictions, seating preferences..." class="form-input hover-trigger resize-none"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full btn-gold-solid py-4 text-[11px] tracking-[0.25em] uppercase hover-trigger">
+                        Confirm Reservation
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact / Footer -->
+    <footer id="contact" class="relative pt-28 lg:pt-40 pb-16 border-t border-gold-400/8">
+        <div class="w-full px-6 lg:px-16">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-20">
+                    <div class="lg:col-span-2">
+                        <h3 class="font-display text-3xl text-gold-400 mb-3">OMONDI <span class="font-light text-cream-50">BITES</span></h3>
+                        <p class="text-cream-100/50 text-sm leading-relaxed max-w-md mb-6">
+                            A celebration of culinary artistry and timeless elegance. Every visit is a journey into the extraordinary.
+                        </p>
+                        <div class="flex gap-3">
+                            <a href="#" class="w-9 h-9 flex items-center justify-center border border-gold-400/15 text-gold-400/50 hover:text-gold-400 hover:border-gold-400/40 transition-all hover-trigger">
+                                <i class="fab fa-instagram text-sm"></i>
+                            </a>
+                            <a href="#" class="w-9 h-9 flex items-center justify-center border border-gold-400/15 text-gold-400/50 hover:text-gold-400 hover:border-gold-400/40 transition-all hover-trigger">
+                                <i class="fab fa-facebook-f text-sm"></i>
+                            </a>
+                            <a href="#" class="w-9 h-9 flex items-center justify-center border border-gold-400/15 text-gold-400/50 hover:text-gold-400 hover:border-gold-400/40 transition-all hover-trigger">
+                                <i class="fab fa-twitter text-sm"></i>
+                            </a>
+                            <a href="#" class="w-9 h-9 flex items-center justify-center border border-gold-400/15 text-gold-400/50 hover:text-gold-400 hover:border-gold-400/40 transition-all hover-trigger">
+                                <i class="fab fa-yelp text-sm"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-[9px] tracking-[0.2em] uppercase text-gold-400 mb-5">Visit Us</p>
+                        <ul class="space-y-3">
+                            <li class="text-cream-100/50 text-sm">42 Victoria Embankment</li>
+                            <li class="text-cream-100/50 text-sm">London, EC4Y 0DE</li>
+                            <li class="text-cream-100/50 text-sm">United Kingdom</li>
+                            <li class="text-cream-100/50 text-sm mt-4">+44 20 7946 0958</li>
+                            <li class="text-cream-100/50 text-sm">reservations@omondibites.com</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <p class="text-[9px] tracking-[0.2em] uppercase text-gold-400 mb-5">Hours</p>
+                        <ul class="space-y-3">
+                            <li class="text-cream-100/50 text-sm flex justify-between"><span>Mon — Thu</span><span>6PM — 11PM</span></li>
+                            <li class="text-cream-100/50 text-sm flex justify-between"><span>Fri — Sat</span><span>6PM — 12AM</span></li>
+                            <li class="text-cream-100/50 text-sm flex justify-between"><span>Sunday</span><span>5PM — 10PM</span></li>
+                        </ul>
+                        <p class="text-cream-100/30 text-[10px] mt-4">Closed on public holidays</p>
+                    </div>
+                </div>
+
+                <div class="border-t border-gold-400/8 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p class="text-cream-100/30 text-[11px]">© 2024 Omondi Bites. All rights reserved.</p>
+                    <div class="flex gap-6">
+                        <a href="#" class="text-cream-100/30 text-[11px] hover:text-gold-400 transition-colors">Privacy</a>
+                        <a href="#" class="text-cream-100/30 text-[11px] hover:text-gold-400 transition-colors">Terms</a>
+                        <a href="#" class="text-cream-100/30 text-[11px] hover:text-gold-400 transition-colors">Accessibility</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-8 right-8 bg-charcoal-800 border border-gold-400/20 px-6 py-4 transform translate-y-20 opacity-0 transition-all duration-500 z-50">
+        <p class="text-cream-50 text-sm">Reservation request submitted.</p>
+        <p class="text-gold-400 text-xs mt-1">We will confirm within 24 hours.</p>
+    </div>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Loading
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+                initAnimations();
+            }, 2400);
+        });
+
+        function initAnimations() {
+            // Hero
+            gsap.to('.reveal-text span', {
+                y: 0, duration: 1.2, stagger: 0.12, ease: 'power4.out', delay: 0.3
+            });
+            gsap.to('#heroLine', {
+                width: '100%', duration: 1.4, ease: 'power2.inOut', delay: 0.7
+            });
+
+            // Navbar
+            ScrollTrigger.create({
+                start: 'top -80',
+                onUpdate: (self) => {
+                    const navbar = document.getElementById('navbar');
+                    if (self.scroll() > 80) {
+                        navbar.style.background = 'rgba(10, 10, 10, 0.95)';
+                        navbar.style.backdropFilter = 'blur(20px)';
+                        navbar.style.borderBottom = '1px solid rgba(201, 162, 39, 0.08)';
+                    } else {
+                        navbar.style.background = 'transparent';
+                        navbar.style.backdropFilter = 'none';
+                        navbar.style.borderBottom = 'none';
+                    }
+                }
+            });
+
+            // Section lines
+            const lines = ['#aboutLine', '#menuLine', '#chefLine', '#wineLine', '#galleryLine', '#testimonialsLine', '#reservationsLine'];
+            lines.forEach(line => {
+                gsap.to(line, {
+                    width: '50px', duration: 1, ease: 'power2.inOut',
+                    scrollTrigger: { trigger: line, start: 'top 80%', toggleActions: 'play none none none' }
+                });
+            });
+
+            // Headings
+            gsap.utils.toArray('section h2').forEach(heading => {
+                gsap.from(heading, {
+                    y: 40, opacity: 0, duration: 1, ease: 'power3.out',
+                    scrollTrigger: { trigger: heading, start: 'top 85%', toggleActions: 'play none none none' }
+                });
+            });
+
+            // Menu cards
+            gsap.utils.toArray('.menu-card').forEach((card, i) => {
+                gsap.from(card, {
+                    y: 60, opacity: 0, duration: 0.7, delay: i * 0.08, ease: 'power3.out',
+                    scrollTrigger: { trigger: card, start: 'top 88%', toggleActions: 'play none none none' }
+                });
+            });
+
+            // Wine cards
+            gsap.utils.toArray('.wine-card').forEach((card, i) => {
+                gsap.from(card, {
+                    y: 40, opacity: 0, duration: 0.6, delay: i * 0.1, ease: 'power3.out',
+                    scrollTrigger: { trigger: card, start: 'top 90%', toggleActions: 'play none none none' }
+                });
+            });
+
+            // Gallery
+            gsap.utils.toArray('.gallery-item').forEach((item, i) => {
+                gsap.from(item, {
+                    scale: 0.92, opacity: 0, duration: 0.6, delay: i * 0.05, ease: 'power3.out',
+                    scrollTrigger: { trigger: item, start: 'top 92%', toggleActions: 'play none none none' }
+                });
+            });
+
+            // Testimonials
+            gsap.utils.toArray('.testimonial-card').forEach((card, i) => {
+                gsap.from(card, {
+                    y: 50, opacity: 0, duration: 0.8, delay: i * 0.12, ease: 'power3.out',
+                    scrollTrigger: { trigger: card, start: 'top 85%', toggleActions: 'play none none none' }
+                });
+            });
+
+            // Counters
+            gsap.utils.toArray('.counter-number').forEach(counter => {
+                const target = parseInt(counter.dataset.target);
+                ScrollTrigger.create({
+                    trigger: counter, start: 'top 85%', once: true,
+                    onEnter: () => {
+                        gsap.to(counter, { innerText: target, duration: 2, snap: { innerText: 1 }, ease: 'power2.out' });
+                    }
+                });
+            });
+
+            // Parallax
+            gsap.utils.toArray('.parallax-img').forEach(img => {
+                gsap.to(img, {
+                    yPercent: -8, ease: 'none',
+                    scrollTrigger: { trigger: img, start: 'top bottom', end: 'bottom top', scrub: 1 }
+                });
+            });
+        }
+
+        // Cursor
+        const cursor = document.getElementById('cursor');
+        const cursorFollower = document.getElementById('cursorFollower');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+        let followerX = 0, followerY = 0;
+
+        document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.18;
+            cursorY += (mouseY - cursorY) * 0.18;
+            followerX += (mouseX - followerX) * 0.08;
+            followerY += (mouseY - followerY) * 0.08;
+
+            cursor.style.left = cursorX - 5 + 'px';
+            cursor.style.top = cursorY - 5 + 'px';
+            cursorFollower.style.left = followerX - 18 + 'px';
+            cursorFollower.style.top = followerY - 18 + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        document.querySelectorAll('.hover-trigger').forEach(el => {
+            el.addEventListener('mouseenter', () => { cursor.classList.add('hover'); cursorFollower.classList.add('hover'); });
+            el.addEventListener('mouseleave', () => { cursor.classList.remove('hover'); cursorFollower.classList.remove('hover'); });
+        });
+
+        // Mobile Menu
+        const menuBtn = document.getElementById('menuBtn');
+        const closeMenu = document.getElementById('closeMenu');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        menuBtn.addEventListener('click', () => { mobileMenu.classList.add('active'); document.body.style.overflow = 'hidden'; });
+        closeMenu.addEventListener('click', () => { mobileMenu.classList.remove('active'); document.body.style.overflow = ''; });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => { mobileMenu.classList.remove('active'); document.body.style.overflow = ''; });
+        });
+
+        // Menu Tabs
+        document.querySelectorAll('.cat-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const cat = tab.dataset.cat;
+                document.querySelectorAll('.menu-category').forEach(c => c.classList.add('hidden'));
+                document.getElementById('cat-' + cat).classList.remove('hidden');
+
+                // Re-trigger animations for visible cards
+                const visibleCards = document.querySelectorAll('#cat-' + cat + ' .menu-card');
+                visibleCards.forEach((card, i) => {
+                    gsap.fromTo(card, 
+                        { y: 40, opacity: 0 },
+                        { y: 0, opacity: 1, duration: 0.5, delay: i * 0.06, ease: 'power3.out' }
+                    );
+                });
+            });
+        });
+
+        // Reservation Form
+        document.getElementById('reservationForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const toast = document.getElementById('toast');
+            toast.style.transform = 'translateY(0)';
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.transform = 'translateY(20px)'; toast.style.opacity = '0'; }, 4000);
+            e.target.reset();
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    </script>
+</body>
+</html>
